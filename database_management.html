@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESOF315 Database Management Systems — Exam Prep Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .ar-text {
+      direction: rtl;
+      text-align: right;
+      font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+      color: #94a3b8;
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    .opt-ar {
+      direction: rtl;
+      text-align: right;
+      font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      margin-top: 0.2rem;
+    }
+
+    body.en-only .ar-text,
+    body.en-only .opt-ar {
+      display: none !important;
+    }
+
+    .sql-code, pre.sql-block, textarea.sql-input {
+      direction: ltr !important;
+      text-align: left !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    pre.sql-block {
+      background: #070b14;
+      border: 1px solid #283548;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+
+    .kw { color: #38bdf8; font-weight: 600; }
+    .fn { color: #c084fc; }
+    .str { color: #4ade80; }
+    .cmt { color: #64748b; font-style: italic; }
+
+    .glass-header {
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      transition: all 0.2s ease;
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .card-surface {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+    }
+
+    .option-btn {
+      transition: all 0.18s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: #64748b;
+    }
+    .option-btn:disabled {
+      cursor: not-allowed;
+    }
+    .option-btn.opt-correct {
+      background: rgba(34, 197, 94, 0.18) !important;
+      border-color: #22c55e !important;
+    }
+    .option-btn.opt-wrong {
+      background: rgba(239, 68, 68, 0.18) !important;
+      border-color: #ef4444 !important;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="glass-header sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold text-sm">
+          DB
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-100 leading-tight">
+            ESOF315 Database Management Systems
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            Assoc. Prof. Dr. Yuksel Celik · Istanbul Nisantasi University
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Language Toggle -->
+        <div class="inline-flex rounded-xl bg-slate-900 border border-slate-700 p-0.5" role="group" aria-label="Language toggle">
+          <button id="langEnBtn" onclick="setLanguage('en')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+            En only
+          </button>
+          <button id="langEnArBtn" onclick="setLanguage('en-ar')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">
+            Eng-Ar
+          </button>
+        </div>
+
+        <!-- Reset -->
+        <button onclick="openResetModal()" class="px-3 py-1.5 text-xs font-medium rounded-xl bg-slate-800 hover:bg-red-500/20 hover:text-red-300 border border-slate-700 hover:border-red-500/40 text-slate-300 transition">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs (5 Core Tabs) -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto">
+      <button data-tab="mcq" onclick="switchTab('mcq')" class="nav-btn active shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white">
+        MCQs <span class="text-[11px] opacity-75">(Slides 3–8)</span>
+      </button>
+      <button data-tab="past" onclick="switchTab('past')" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white">
+        Past Exam <span class="text-[11px] opacity-75">(20 Qs)</span>
+      </button>
+      <button data-tab="sql" onclick="switchTab('sql')" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white">
+        Classical SQL Lab <span class="text-[11px] opacity-75">(7 &amp; 8)</span>
+      </button>
+      <button data-tab="mistakes" onclick="switchTab('mistakes')" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white flex items-center gap-1.5">
+        Mistake Review
+        <span id="mistakeBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-400 border border-red-500/30">0</span>
+      </button>
+      <button data-tab="terms" onclick="switchTab('terms')" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white">
+        Key Terms
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 pb-16 space-y-5">
+
+    <!-- Compact Score Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="card-surface p-3 sm:p-4">
+        <div class="text-[11px] text-slate-400">MCQs (3–8)</div>
+        <div class="text-lg sm:text-xl font-bold text-white mt-0.5"><span id="statMcqDone">0</span><span class="text-xs text-slate-500"> / <span id="statMcqTotal">24</span></span></div>
+        <div class="text-[11px] text-emerald-400" id="statMcqAcc">0% accuracy</div>
+      </div>
+      <div class="card-surface p-3 sm:p-4">
+        <div class="text-[11px] text-slate-400">Past Exam</div>
+        <div class="text-lg sm:text-xl font-bold text-sky-400 mt-0.5"><span id="statPastDone">0</span><span class="text-xs text-slate-500"> / 20</span></div>
+        <div class="text-[11px] text-emerald-400" id="statPastAcc">0% accuracy</div>
+      </div>
+      <div class="card-surface p-3 sm:p-4">
+        <div class="text-[11px] text-slate-400">Mistakes Queued</div>
+        <div class="text-lg sm:text-xl font-bold text-red-400 mt-0.5" id="statMistakes">0</div>
+        <button onclick="switchTab('mistakes')" class="text-[11px] text-red-300 hover:underline">Review now →</button>
+      </div>
+      <div class="card-surface p-3 sm:p-4">
+        <div class="text-[11px] text-slate-400">SQL &amp; Terms</div>
+        <div class="text-lg sm:text-xl font-bold text-purple-400 mt-0.5"><span id="statSqlDone">0</span><span class="text-xs text-slate-500"> SQL · <span id="statTermsDone">0</span> T</span></div>
+        <div class="text-[11px] text-slate-400">Saved locally</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: MCQs (Slides 3–8) -->
+    <section id="tab-mcq" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5" id="mcqFilterBar"></div>
+        <div class="flex items-center gap-2">
+          <span id="mcqPosition" class="text-xs text-slate-400">1 / 24</span>
+          <button onclick="prevMcq()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200">← Prev</button>
+          <button onclick="nextMcq()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950">Next →</button>
+        </div>
+      </div>
+      <div id="mcqCard" class="card-surface p-5 sm:p-6 space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: Past Exam (20 Qs) -->
+    <section id="tab-past" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 card-surface p-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Past Exam Questions (20 Qs — Forms A &amp; B)</h2>
+          <p class="text-xs text-slate-400">Answers lock immediately after your first click. Switch to <strong class="text-sky-300">Eng-Ar</strong> for full question &amp; option translations.</p>
+          <p class="ar-text">تُقفل الإجابات فوراً بعد أول ضغطة لمنع اختيار إجابتين. فعّل زر <strong class="text-sky-300">Eng-Ar</strong> لترجمة السؤال وجميع الخيارات معاً.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="pastPosition" class="text-xs text-slate-400">1 / 20</span>
+          <button onclick="prevPast()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200">← Prev</button>
+          <button onclick="nextPast()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950">Next →</button>
+        </div>
+      </div>
+      <div id="pastCard" class="card-surface p-5 sm:p-6 space-y-4"></div>
+      <div class="flex flex-wrap gap-1.5" id="pastJumpGrid"></div>
+    </section>
+
+    <!-- TAB 3: Classical SQL Lab (7 & 8) -->
+    <section id="tab-sql" class="hidden space-y-4">
+      <div class="card-surface p-4">
+        <h2 class="text-base font-bold text-white">Classical SQL Lab (Documents 7 &amp; 8 — classicmodels)</h2>
+        <p class="text-xs text-slate-400 mt-1">Practice writing complete MySQL queries, UDFs, Triggers, Stored Procedures, and Transactions with hints and line-by-line explanations.</p>
+        <p class="ar-text">تدرّب على كتابة استعلامات MySQL الكاملة، والدوال، والتريجرز، والإجراءات المخزّنة، والمعاملات مع التلميحات والإجابة النموذجية والشرح.</p>
+      </div>
+      <div id="sqlContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 4: Mistake Review -->
+    <section id="tab-mistakes" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 card-surface p-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Mistake Review Queue</h2>
+          <p class="text-xs text-slate-400">Every wrong answer from MCQs or Past Exam is saved here so you can retry until you master it.</p>
+          <p class="ar-text">كل سؤال تخطئ فيه في الاختيارات أو الاختبار السابق يُحفظ هنا تلقائياً لتعيد حله حتى تتقنه.</p>
+        </div>
+        <button onclick="clearAllMistakes()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-red-500/20 border border-slate-700 hover:border-red-500/40 text-xs font-semibold text-slate-300 hover:text-red-300 transition">
+          Clear All
+        </button>
+      </div>
+      <div id="mistakesContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 5: Key Terms -->
+    <section id="tab-terms" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Key Terms Flashcards</h2>
+          <p class="text-xs text-slate-400">Core DBMS concepts with English/Arabic definitions and practical use.</p>
+        </div>
+        <input id="termSearch" oninput="renderTerms()" type="text" placeholder="Search terms..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+      </div>
+      <div id="termsContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Reset Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface max-w-md w-full p-6 space-y-4 border-red-500/30">
+      <h3 class="text-lg font-bold text-white">Reset All Progress?</h3>
+      <p class="text-sm text-slate-300">This will clear all saved scores, locked answers, Mistake Review items, and mastered SQL/Terms progress.</p>
+      <p class="ar-text">سيتم مسح جميع الدرجات والإجابات المحفوظة وقائمة مراجعة الأخطاء من المتصفح.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-semibold text-white">Cancel</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold text-white">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    const STORAGE_KEY = 'esof315_exam_lab_v2';
+
+    /* =========================================================================
+       STATE
+    ========================================================================= */
+    const defaultState = {
+      lang: 'en-ar',
+      mcqAnswers: {},       // { id: { selected, correct } }
+      pastAnswers: {},      // { id: { selected, correct } }
+      mistakes: [],         // [{ type: 'mcq'|'past', id }]
+      masteredSqlIds: [],
+      masteredTerms: []
+    };
+
+    let state = loadState();
+    let activeTab = 'mcq';
+    let mcqFilter = 'All';
+    let mcqIndex = 0;
+    let filteredMcqs = [];
+    let pastIndex = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateStats();
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-2xl transition-all duration-300 opacity-100 ' +
+        (type === 'error' ? 'bg-red-950 border border-red-500/50 text-red-100' :
+         type === 'success' ? 'bg-emerald-950 border border-emerald-500/50 text-emerald-100' :
+         'bg-slate-800 border border-sky-500/40 text-white');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.classList.replace('opacity-100', 'opacity-0'); }, 2200);
+    }
+
+    /* =========================================================================
+       DATA: 24 MCQs (Slides 3–8) — Balanced A=6, B=6, C=6, D=6 + Full Arabic Options
+    ========================================================================= */
+    const MCQ_DATA = [
+      // Normalization (5)
+      {
+        id: 'm1', topic: 'Normalization', source: 'Slide 3',
+        q: 'What is the primary goal of database normalization?',
+        qAr: 'ما هو الهدف الأساسي من تطبيع قواعد البيانات (Normalization)؟',
+        options: [
+          'To increase data redundancy for faster backups',
+          'To remove all primary keys from tables',
+          'To organize attributes to reduce redundancy and anomalies',
+          'To combine all tables into one large spreadsheet'
+        ],
+        optionsAr: [
+          'زيادة تكرار البيانات لتسريع النسخ الاحتياطي',
+          'حذف جميع المفاتيح الأساسية من الجداول',
+          'تنظيم الأعمدة لتقليل التكرار ومنع الشذوذ',
+          'دمج جميع الجداول في جدول واحد كبير'
+        ],
+        answer: 2,
+        exp: 'Normalization splits unnormalized tables into related tables to eliminate data redundancy and prevent insert/update/delete anomalies.',
+        expAr: 'التطبيع يقسم الجداول الكبيرة إلى جداول مترابطة لتقليل التكرار ومنع شذوذ الإضافة والتعديل والحذف.'
+      },
+      {
+        id: 'm2', topic: 'Normalization', source: 'Slide 3',
+        q: 'Which anomaly occurs when you cannot add a new student because their class is not yet assigned?',
+        qAr: 'أي نوع شذوذ يحدث عندما لا تستطيع إضافة طالب جديد لأن مادته غير محددة بعد؟',
+        options: [
+          'Deletion anomaly',
+          'Update anomaly',
+          'Transitive anomaly',
+          'Insertion anomaly'
+        ],
+        optionsAr: [
+          'شذوذ الحذف',
+          'شذوذ التحديث',
+          'شذوذ متعدٍ',
+          'شذوذ الإضافة'
+        ],
+        answer: 3,
+        exp: 'An insertion anomaly happens when missing/incomplete data prevents inserting a new record into the table.',
+        expAr: 'شذوذ الإضافة يحدث عندما تمنعك الحقول الناقصة من إدخال سجل جديد.'
+      },
+      {
+        id: 'm3', topic: 'Normalization', source: 'Slide 3',
+        q: 'Which rule is required for a table to satisfy First Normal Form (1NF)?',
+        qAr: 'أي قاعدة أساسية مطلوبة ليكون الجدول في الصورة الطبيعية الأولى (1NF)؟',
+        options: [
+          'Every cell must hold a single atomic value (no repeating groups)',
+          'All non-key columns must be nullable',
+          'Every table must have at least two foreign keys',
+          'No transitive functional dependencies may exist'
+        ],
+        optionsAr: [
+          'كل خلية يجب أن تحتوي على قيمة ذرية واحدة فقط (بدون مجموعات مكررة)',
+          'جميع الأعمدة غير المفتاحية يجب أن تقبل NULL',
+          'كل جدول يجب أن يحتوي على مفتاحين أجنبيين على الأقل',
+          'عدم وجود تبعيات وظيفية متعدية'
+        ],
+        answer: 0,
+        exp: '1NF enforces atomicity (one value per cell), a primary key, and no repeating groups.',
+        expAr: '1NF تشترط الذرية (قيمة واحدة بكل خلية) ووجود مفتاح أساسي وعدم تكرار الصفوف أو الأعمدة.'
+      },
+      {
+        id: 'm4', topic: 'Normalization', source: 'Slide 3',
+        q: 'What does Second Normal Form (2NF) eliminate in addition to fulfilling 1NF?',
+        qAr: 'ماذا تزيل الصورة الطبيعية الثانية (2NF) بالإضافة إلى تحقيق شروط 1NF؟',
+        options: [
+          'Foreign keys',
+          'Partial dependencies on a composite primary key',
+          'All indexes',
+          'Atomic values'
+        ],
+        optionsAr: [
+          'المفاتيح الأجنبية',
+          'التبعية الجزئية على المفتاح الأساسي المركّب',
+          'جميع الفهارس',
+          'القيم الذرية'
+        ],
+        answer: 1,
+        exp: '2NF ensures every non-key attribute depends on the WHOLE primary key, removing partial dependencies.',
+        expAr: '2NF تضمن اعتماد كل عمود غير مفتاحي على المفتاح الأساسي بالكامل وإزالة التبعية الجزئية.'
+      },
+      {
+        id: 'm5', topic: 'Normalization', source: 'Slide 3',
+        q: 'In a table where A → B and B → C, which normal form is violated?',
+        qAr: 'في جدول حيث A يحدد B و B يحدد C، أي صورة طبيعية تُنتهك؟',
+        options: ['1NF', '2NF', '3NF', '0NF'],
+        optionsAr: ['الأولى 1NF', 'الثانية 2NF', 'الثالثة 3NF', 'غير مطبّع 0NF'],
+        answer: 2,
+        exp: 'A → B → C is a transitive functional dependency, which violates Third Normal Form (3NF).',
+        expAr: 'هذه تبعية متعدية (Transitive Dependency) وتخالف شرط 3NF.'
+      },
+
+      // Fundamentals (5)
+      {
+        id: 'm6', topic: 'Fundamentals', source: 'Slide 4',
+        q: 'Which SQL sub-language includes CREATE TABLE, ALTER TABLE, and DROP TABLE?',
+        qAr: 'أي فئة من فئات SQL تضم أوامر CREATE TABLE و ALTER TABLE و DROP TABLE؟',
+        options: ['DQL', 'DML', 'DCL', 'DDL'],
+        optionsAr: ['لغة الاستعلام DQL', 'لغة معالجة البيانات DML', 'لغة التحكم بالصلاحيات DCL', 'لغة تعريف البيانات DDL'],
+        answer: 3,
+        exp: 'DDL (Data Definition Language) defines and modifies the database schema and table structures.',
+        expAr: 'DDL مسؤولة عن إنشاء وتعديل وحذف هيكل الجداول وقواعد البيانات.'
+      },
+      {
+        id: 'm7', topic: 'Fundamentals', source: 'Slide 4',
+        q: 'Which SQL sub-language includes INSERT, UPDATE, and DELETE?',
+        qAr: 'أي فئة من SQL تضم أوامر INSERT و UPDATE و DELETE؟',
+        options: ['DML', 'DDL', 'DCL', 'DQL'],
+        optionsAr: ['لغة معالجة البيانات DML', 'لغة تعريف البيانات DDL', 'لغة التحكم بالصلاحيات DCL', 'لغة الاستعلام DQL'],
+        answer: 0,
+        exp: 'DML (Data Manipulation Language) inserts, updates, and deletes rows inside tables.',
+        expAr: 'DML تُستخدم لإضافة وتعديل وحذف السجلات داخل الجداول.'
+      },
+      {
+        id: 'm8', topic: 'Fundamentals', source: 'Slide 4',
+        q: 'What is the main difference between CHAR(10) and VARCHAR(10)?',
+        qAr: 'ما هو الفرق الأساسي بين CHAR(10) و VARCHAR(10)؟',
+        options: [
+          'CHAR stores numbers, VARCHAR stores text',
+          'CHAR is fixed-length while VARCHAR is variable-length',
+          'VARCHAR cannot store letters',
+          'CHAR is unlimited in length'
+        ],
+        optionsAr: [
+          'CHAR للأرقام و VARCHAR للنصوص',
+          'CHAR بطول ثابت بينما VARCHAR بطول متغير',
+          'VARCHAR لا يخزن الحروف',
+          'CHAR بدون حد أقصى للطول'
+        ],
+        answer: 1,
+        exp: 'CHAR(n) always reserves n characters of fixed space, while VARCHAR(n) uses variable space up to n characters.',
+        expAr: 'CHAR يحجز طولاً ثابتاً دائماً بينما VARCHAR يتغير حسب طول النص الفعلي.'
+      },
+      {
+        id: 'm9', topic: 'Fundamentals', source: 'Slide 4',
+        q: 'A PRIMARY KEY constraint combines which two constraints?',
+        qAr: 'قيد PRIMARY KEY يجمع بين أي قيدين؟',
+        options: [
+          'CHECK and DEFAULT',
+          'FOREIGN KEY and INDEX',
+          'NOT NULL and UNIQUE',
+          'AUTO_INCREMENT and TEXT'
+        ],
+        optionsAr: [
+          'CHECK و DEFAULT',
+          'FOREIGN KEY و INDEX',
+          'NOT NULL و UNIQUE',
+          'AUTO_INCREMENT و TEXT'
+        ],
+        answer: 2,
+        exp: 'PRIMARY KEY requires values to be both NOT NULL (cannot be empty) and UNIQUE (no duplicates).',
+        expAr: 'المفتاح الأساسي يشترط ألا تكون القيمة فارغة (NOT NULL) وألا تتكرر (UNIQUE).'
+      },
+      {
+        id: 'm10', topic: 'Fundamentals', source: 'Slide 4',
+        q: 'What is the key difference between DELETE FROM tbl; and TRUNCATE TABLE tbl;?',
+        qAr: 'ما الفرق الأساسي بين DELETE FROM tbl; و TRUNCATE TABLE tbl;؟',
+        options: [
+          'DELETE drops the table structure completely',
+          'TRUNCATE only deletes one row',
+          'There is no difference',
+          'DELETE keeps the auto-increment PK counter, while TRUNCATE resets it'
+        ],
+        optionsAr: [
+          'DELETE يحذف هيكل الجدول بالكامل',
+          'TRUNCATE يحذف صفاً واحداً فقط',
+          'لا يوجد أي فرق',
+          'DELETE يحتفظ بعدّاد المفتاح الأساسي، بينما TRUNCATE يعيد تصفيره'
+        ],
+        answer: 3,
+        exp: 'Both remove all rows without dropping the table, but TRUNCATE resets the auto-increment counter.',
+        expAr: 'كلاهما يحذف جميع الصفوف دون حذف الجدول، لكن TRUNCATE يعيد تصفير عداد الترقيم التلقائي.'
+      },
+
+      // SQL II (5)
+      {
+        id: 'm11', topic: 'SQL II', source: 'Slide 5',
+        q: "In SQL LIKE, what does the pattern '_r%' match?",
+        qAr: "في عامل LIKE، ماذا يطابق النمط '_r%'؟",
+        options: [
+          "Values that have 'r' in the second position",
+          "Values starting with 'r'",
+          "Values ending with 'r'",
+          'Values containing only two letters'
+        ],
+        optionsAr: [
+          "القيم التي يكون الحرف 'r' في موضعها الثاني",
+          "القيم التي تبدأ بالحرف 'r'",
+          "القيم التي تنتهي بالحرف 'r'",
+          'القيم المكونة من حرفين فقط'
+        ],
+        answer: 0,
+        exp: 'Underscore (_) matches exactly one character, and % matches zero or more characters.',
+        expAr: 'الشرطة السفلية (_) تمثل حرفاً واحداً فقط، و(%) أي عدد من الأحرف.'
+      },
+      {
+        id: 'm12', topic: 'SQL II', source: 'Slide 5',
+        q: 'Is the SQL BETWEEN value1 AND value2 operator inclusive or exclusive?',
+        qAr: 'هل عامل BETWEEN value1 AND value2 يشمل الحدين أم يستثنيهما؟',
+        options: [
+          'Exclusive of both boundary values',
+          'Inclusive of both begin and end values',
+          'Inclusive of begin value only',
+          'Inclusive of end value only'
+        ],
+        optionsAr: [
+          'يستثني البداية والنهاية معاً',
+          'يشمل البداية والنهاية معاً',
+          'يشمل البداية فقط',
+          'يشمل النهاية فقط'
+        ],
+        answer: 1,
+        exp: 'BETWEEN is inclusive: both value1 and value2 are included in the result.',
+        expAr: 'عامل BETWEEN يشمل قيمتي البداية والنهاية في النتيجة.'
+      },
+      {
+        id: 'm13', topic: 'SQL II', source: 'Slide 5',
+        q: 'The SQL IN operator is shorthand for multiple conditions joined by:',
+        qAr: 'عامل IN هو اختصار لعدة شروط مربوطة بـ:',
+        options: ['AND', 'NOT', 'OR', 'LIKE'],
+        optionsAr: ['AND', 'NOT', 'OR', 'LIKE'],
+        answer: 2,
+        exp: "WHERE country IN ('TR', 'DE') is equivalent to country = 'TR' OR country = 'DE'.",
+        expAr: 'عامل IN يختصر عدة شروط OR متتالية.'
+      },
+      {
+        id: 'm14', topic: 'SQL II', source: 'Slide 5',
+        q: 'In MySQL, what does LIMIT 1, 3; do?',
+        qAr: 'في MySQL، ماذا يفعل الأمر LIMIT 1, 3;؟',
+        options: [
+          'Returns only row 1 and row 3',
+          'Returns 1 row starting at row 3',
+          'Throws a syntax error',
+          'Skips the first 1 row and returns the next 3 rows'
+        ],
+        optionsAr: [
+          'يعيد الصف الأول والثالث فقط',
+          'يعيد صفاً واحداً يبدأ من الصف الثالث',
+          'يُظهر خطأ في الصياغة',
+          'يتخطى أول صف ويعيد الصفوف الثلاثة التالية'
+        ],
+        answer: 3,
+        exp: 'In MySQL LIMIT offset, count: offset is 0-based so it skips 1 row and returns 3 rows.',
+        expAr: 'في MySQL الرقم الأول هو الإزاحة (offset) والثاني هو العدد (count).'
+      },
+      {
+        id: 'm15', topic: 'SQL II', source: 'Slide 5',
+        q: 'Which of the following executes FIRST in logical SQL query processing?',
+        qAr: 'أي عبارة تُنفّذ أولاً في ترتيب تنفيذ استعلام SQL المنطقي؟',
+        options: ['FROM', 'SELECT', 'WHERE', 'ORDER BY'],
+        optionsAr: ['FROM', 'SELECT', 'WHERE', 'ORDER BY'],
+        answer: 0,
+        exp: 'Execution order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.',
+        expAr: 'ترتيب التنفيذ يبدأ بـ FROM ثم WHERE ثم GROUP BY ثم HAVING ثم SELECT ثم ORDER BY.'
+      },
+
+      // Joins (4)
+      {
+        id: 'm16', topic: 'Joins', source: 'Slide 6',
+        q: 'Which SQL pattern finds rows in Table A that have NO match in Table B?',
+        qAr: 'أي نمط SQL يُستخدم للعثور على الصفوف في الجدول A التي ليس لها تطابق في B؟',
+        options: [
+          'INNER JOIN B ON A.id = B.id WHERE B.id IS NULL',
+          'LEFT JOIN B ON A.id = B.id WHERE B.id IS NULL',
+          'RIGHT JOIN B ON A.id = B.id WHERE B.id IS NULL',
+          'FULL JOIN B ON A.id = B.id'
+        ],
+        optionsAr: [
+          'INNER JOIN مع WHERE B.id IS NULL',
+          'LEFT JOIN مع WHERE B.id IS NULL',
+          'RIGHT JOIN مع WHERE B.id IS NULL',
+          'FULL JOIN بدون شرط WHERE'
+        ],
+        answer: 1,
+        exp: 'LEFT JOIN keeps all rows from A, and filtering WHERE B.id IS NULL leaves only unmatched rows.',
+        expAr: 'LEFT JOIN ثم WHERE B.id IS NULL يُبقي فقط الصفوف غير المتطابقة من A.'
+      },
+      {
+        id: 'm17', topic: 'Joins', source: 'Slide 6',
+        q: 'Which clause defines the linking key condition between two joined tables?',
+        qAr: 'أي عبارة تحدد شرط الربط بين جدولين في JOIN؟',
+        options: ['HAVING', 'VALUES', 'ON', 'LIMIT'],
+        optionsAr: ['HAVING', 'VALUES', 'ON', 'LIMIT'],
+        answer: 2,
+        exp: 'The ON clause specifies how rows from the two tables match (e.g., ON c.id = o.customer_id).',
+        expAr: 'عبارة ON تحدد المفتاح المشترك الذي يربط الجدولين.'
+      },
+      {
+        id: 'm18', topic: 'Joins', source: 'Slide 6',
+        q: 'In customers AS c, what is c called?',
+        qAr: 'في الصياغة customers AS c، ماذا يُسمى c؟',
+        options: ['Primary key', 'Trigger', 'Constraint', 'Table alias'],
+        optionsAr: ['مفتاح أساسي', 'تريجر', 'قيد', 'اسم مستعار للجدول (Alias)'],
+        answer: 3,
+        exp: 'AS creates a short table alias to make JOIN queries cleaner and easier to read.',
+        expAr: 'الاسم المستعار يختصر اسم الجدول لتسهيل قراءة الاستعلام.'
+      },
+      {
+        id: 'm19', topic: 'Joins', source: 'Slide 6',
+        q: 'What is another name for RIGHT JOIN?',
+        qAr: 'ما هو الاسم الآخر لـ RIGHT JOIN؟',
+        options: ['RIGHT OUTER JOIN', 'CROSS JOIN', 'NATURAL JOIN', 'INNER OUTER JOIN'],
+        optionsAr: ['RIGHT OUTER JOIN', 'CROSS JOIN', 'NATURAL JOIN', 'INNER OUTER JOIN'],
+        answer: 0,
+        exp: 'RIGHT JOIN is also known as RIGHT OUTER JOIN.',
+        expAr: 'يُعرف RIGHT JOIN أيضاً باسم RIGHT OUTER JOIN.'
+      },
+
+      // Advanced MySQL (5)
+      {
+        id: 'm20', topic: 'Advanced', source: 'Docs 7 & 8',
+        q: "Which MySQL function formats orderDate as 'YYYY-MM'?",
+        qAr: "أي دالة في MySQL تُنسّق التاريخ بصيغة 'YYYY-MM'؟",
+        options: ['DATEDIFF()', 'DATE_FORMAT()', 'MONTH_YEAR()', 'FORMAT_TIME()'],
+        optionsAr: ['DATEDIFF()', 'DATE_FORMAT()', 'MONTH_YEAR()', 'FORMAT_TIME()'],
+        answer: 1,
+        exp: "DATE_FORMAT(o.orderDate, '%Y-%m') formats dates into year-month strings.",
+        expAr: "تُستخدم DATE_FORMAT(date, '%Y-%m') لتنسيق التاريخ كسنة وشهر."
+      },
+      {
+        id: 'm21', topic: 'Advanced', source: 'Docs 7 & 8',
+        q: 'What does DATEDIFF(shippedDate, orderDate) return?',
+        qAr: 'ماذا تُرجع الدالة DATEDIFF(shippedDate, orderDate)؟',
+        options: [
+          'A month name',
+          'A boolean value',
+          'The number of days between the two dates',
+          'A formatted timestamp'
+        ],
+        optionsAr: [
+          'اسم الشهر',
+          'قيمة منطقية (صح/خطأ)',
+          'عدد الأيام بين التاريخين',
+          'طابع زمني منسّق'
+        ],
+        answer: 2,
+        exp: 'DATEDIFF(date1, date2) computes date1 - date2 in days.',
+        expAr: 'تحسب الفرق بالأيام بين التاريخ الأول والثاني.'
+      },
+      {
+        id: 'm22', topic: 'Advanced', source: 'Doc 8',
+        q: 'Why is DELIMITER // used before creating a Function, Trigger, or Procedure in MySQL?',
+        qAr: 'لماذا يُستخدم DELIMITER // قبل إنشاء دالة أو تريجر أو إجراء مخزّن؟',
+        options: [
+          'To encrypt the SQL code',
+          'To speed up query execution',
+          'To start a transaction',
+          'So inner semicolons (;) inside BEGIN...END do not end the statement early'
+        ],
+        optionsAr: [
+          'لتشفير كود SQL',
+          'لتسريع تنفيذ الاستعلام',
+          'لبدء معاملة (Transaction)',
+          'حتى لا تنهي الفواصل المنقوطة (;) داخل BEGIN...END التعريف مبكراً'
+        ],
+        answer: 3,
+        exp: 'Changing the delimiter lets MySQL parse the full BEGIN...END block as a single statement.',
+        expAr: 'يسمح بتجاهل الفواصل المنقوطة الداخلية حتى ينتهي كامل البلوك.'
+      },
+      {
+        id: 'm23', topic: 'Advanced', source: 'Doc 8',
+        q: 'Which ACID property guarantees "all statements in a transaction succeed, or none do"?',
+        qAr: 'أي خاصية من ACID تضمن أنه "إما أن تنجح جميع الأوامر أو لا ينفّذ أي منها"؟',
+        options: ['Atomicity', 'Consistency', 'Isolation', 'Durability'],
+        optionsAr: ['الذرية (Atomicity)', 'الاتساق (Consistency)', 'العزل (Isolation)', 'الديمومة (Durability)'],
+        answer: 0,
+        exp: 'Atomicity enforces the all-or-nothing rule for transactions.',
+        expAr: 'الذرية (Atomicity) تعني الكل أو لا شيء في المعاملة.'
+      },
+      {
+        id: 'm24', topic: 'Advanced', source: 'Doc 8',
+        q: 'Which statement executes a Stored Procedure named generate_sales_report?',
+        qAr: 'أي أمر يُستخدم لتشغيل الإجراء المخزّن generate_sales_report؟',
+        options: [
+          'SELECT generate_sales_report(1370);',
+          'CALL generate_sales_report(1370);',
+          'RUN generate_sales_report(1370);',
+          'TRIGGER generate_sales_report(1370);'
+        ],
+        optionsAr: [
+          'SELECT generate_sales_report(1370);',
+          'CALL generate_sales_report(1370);',
+          'RUN generate_sales_report(1370);',
+          'TRIGGER generate_sales_report(1370);'
+        ],
+        answer: 1,
+        exp: 'Stored Procedures are executed using CALL procedure_name(...).',
+        expAr: 'يُستدعى الإجراء المخزّن دائماً باستخدام الأمر CALL.'
+      }
+    ];
+
+    /* =========================================================================
+       DATA: EXACT 20 PAST EXAM QUESTIONS (Full English + Arabic Options)
+    ========================================================================= */
+    const PAST_EXAM_DATA = [
+      {
+        id: 'p1', num: 1,
+        q: 'What is the main purpose of SQL JOIN?',
+        qAr: 'ما هو الغرض الأساسي من SQL JOIN؟',
+        options: [
+          'Filter rows in a single table',
+          'Combine data from multiple tables based on relationships',
+          'Create new tables dynamically',
+          'Manage database users'
+        ],
+        optionsAr: [
+          'تصفية الصفوف في جدول واحد',
+          'دمج البيانات من عدة جداول بناءً على العلاقات بينها',
+          'إنشاء جداول جديدة تلقائياً',
+          'إدارة مستخدمي قاعدة البيانات'
+        ],
+        answer: 1,
+        exp: 'JOIN combines rows from two or more tables based on a related column (typically PK–FK).',
+        expAr: 'يُستخدم JOIN لدمج البيانات من جدولين أو أكثر اعتماداً على عمود مشترك (العلاقة بينهما).'
+      },
+      {
+        id: 'p2', num: 2,
+        q: 'Which SQL JOIN returns all rows from the left table and matching rows from the right table, filling in NULL for non-matching rows?',
+        qAr: 'أي نوع SQL JOIN يعيد جميع الصفوف من الجدول الأيسر والصفوف المتطابقة من الجدول الأيمن مع وضع NULL لغير المتطابق؟',
+        options: ['INNER JOIN', 'FULL JOIN', 'RIGHT JOIN', 'LEFT JOIN'],
+        optionsAr: ['INNER JOIN', 'FULL JOIN', 'RIGHT JOIN', 'LEFT JOIN'],
+        answer: 3,
+        exp: 'LEFT JOIN keeps every row from the left table and puts NULL in right-table columns when there is no match.',
+        expAr: 'LEFT JOIN يحتفظ بكل صفوف الجدول الأيسر ويضع NULL في أعمدة الأيمن عند عدم وجود تطابق.'
+      },
+      {
+        id: 'p3', num: 3,
+        q: 'What does the SQL INNER JOIN keyword do?',
+        qAr: 'ماذا تفعل الكلمة المفتاحية INNER JOIN في SQL؟',
+        options: [
+          'Selects all rows, regardless of conditions',
+          'Combines rows from two tables where the conditions are met',
+          'Returns rows from one table only',
+          'Deletes duplicate rows'
+        ],
+        optionsAr: [
+          'يختار جميع الصفوف بغض النظر عن الشروط',
+          'يدمج الصفوف من جدولين عند تحقق شرط الربط فقط',
+          'يعيد صفوفاً من جدول واحد فقط',
+          'يحذف الصفوف المكررة'
+        ],
+        answer: 1,
+        exp: 'INNER JOIN returns only the matching rows (intersection) where the ON condition is satisfied.',
+        expAr: 'INNER JOIN يعيد الصفوف المتطابقة فقط في كلا الجدولين عند تحقق الشرط.'
+      },
+      {
+        id: 'p4', num: 4,
+        q: 'Which MySQL feature automatically executes a specific SQL script in response to an event?',
+        qAr: 'أي ميزة في MySQL تُنفّذ كود SQL معيناً تلقائياً استجابةً لحدث ما؟',
+        options: ['Procedure', 'Function', 'Trigger', 'Query'],
+        optionsAr: ['إجراء مخزّن (Procedure)', 'دالة (Function)', 'تريجر / زناد (Trigger)', 'استعلام (Query)'],
+        answer: 2,
+        exp: 'A Trigger executes automatically BEFORE or AFTER INSERT, UPDATE, or DELETE events on a table.',
+        expAr: 'التريجر (Trigger) يعمل تلقائياً عند حدوث INSERT أو UPDATE أو DELETE على الجدول.'
+      },
+      {
+        id: 'p5', num: 5,
+        q: 'What is the output of the following query?',
+        qAr: 'ما هو ناتج الاستعلام التالي؟',
+        code: `SELECT customerName, SUM(quantityOrdered * priceEach) AS totalPurchase\nFROM customers\nJOIN orders ON customers.customerNumber = orders.customerNumber\nJOIN orderdetails ON orders.orderNumber = orderdetails.orderNumber\nGROUP BY customerName\nORDER BY totalPurchase DESC;`,
+        options: [
+          'Customers with the least purchases',
+          'Total sales by each product',
+          'Top customers by purchase amount',
+          'Monthly sales by customer'
+        ],
+        optionsAr: [
+          'العملاء الأقل شراءً',
+          'إجمالي المبيعات لكل منتج',
+          'أعلى العملاء حسب قيمة المشتريات',
+          'المبيعات الشهرية لكل عميل'
+        ],
+        answer: 2,
+        exp: 'SUM(quantityOrdered * priceEach) grouped by customerName and sorted DESC shows top customers by total purchase amount.',
+        expAr: 'حساب مجموع المشتريات لكل عميل وترتيبه تنازلياً (DESC) يعرض أعلى العملاء شراءً.'
+      },
+      {
+        id: 'p6', num: 6,
+        q: 'In SQL, which clause filters rows after the GROUP BY operation?',
+        qAr: 'في SQL، أي عبارة تصفي النتائج بعد عملية GROUP BY؟',
+        options: ['WHERE', 'LIMIT', 'ORDER BY', 'HAVING'],
+        optionsAr: ['WHERE', 'LIMIT', 'ORDER BY', 'HAVING'],
+        answer: 3,
+        exp: 'HAVING filters grouped/aggregated results after GROUP BY; WHERE filters individual rows before grouping.',
+        expAr: 'عبارة HAVING تصفي المجموعات بعد GROUP BY بينما WHERE تصفي الصفوف قبل التجميع.'
+      },
+      {
+        id: 'p7', num: 7,
+        q: 'Which SQL JOIN includes unmatched rows from both tables?',
+        qAr: 'أي نوع SQL JOIN يتضمن الصفوف غير المتطابقة من كلا الجدولين؟',
+        options: ['INNER JOIN', 'LEFT JOIN', 'FULL OUTER JOIN', 'RIGHT JOIN'],
+        optionsAr: ['INNER JOIN', 'LEFT JOIN', 'FULL OUTER JOIN', 'RIGHT JOIN'],
+        answer: 2,
+        exp: 'FULL OUTER JOIN returns all rows from both tables, filling NULL where no match exists on either side.',
+        expAr: 'FULL OUTER JOIN يعيد كل الصفوف من الجدولين مع وضع NULL مكان القيم غير المتطابقة.'
+      },
+      {
+        id: 'p8', num: 8,
+        q: 'What is a User-Defined Function (UDF) in MySQL?',
+        qAr: 'ما هي الدالة المعرفة من المستخدم (UDF) في MySQL؟',
+        options: [
+          'A predefined query stored in the database',
+          'A reusable function written by users to perform specific tasks',
+          'A trigger for monitoring database changes',
+          'A stored procedure for multi-step logic'
+        ],
+        optionsAr: [
+          'استعلام مسبق مخزّن في قاعدة البيانات',
+          'دالة قابلة لإعادة الاستخدام يكتبها المستخدم لأداء مهام محددة',
+          'تريجر لمراقبة تغييرات قاعدة البيانات',
+          'إجراء مخزّن لمنطق متعدد الخطوات'
+        ],
+        answer: 1,
+        exp: 'A UDF is a custom reusable function written by the user that returns a single value.',
+        expAr: 'الـ UDF دالة مخصصة يكتبها المستخدم لإعادة استخدامها وتعيد قيمة واحدة.'
+      },
+      {
+        id: 'p9', num: 9,
+        q: 'Which SQL command is used to calculate the total profit by product line?',
+        qAr: 'أي دالة SQL تُستخدم لحساب إجمالي الربح لكل خط إنتاج؟',
+        options: ['SUM()', 'AVG()', 'MAX()', 'MIN()'],
+        optionsAr: ['SUM() (المجموع)', 'AVG() (المتوسط)', 'MAX() (الأعلى)', 'MIN() (الأدنى)'],
+        answer: 0,
+        exp: 'SUM() totals numeric values across rows, such as total revenue or total profit per productLine.',
+        expAr: 'تُستخدم SUM() لجمع القيم وحساب إجمالي الربح.'
+      },
+      {
+        id: 'p10', num: 10,
+        q: 'What does the following SQL query achieve?',
+        qAr: 'ماذا يحقق كود SQL التالي؟',
+        code: `CREATE TRIGGER log_credit_limit_update\nAFTER UPDATE ON customers\nFOR EACH ROW\nBEGIN\n    IF NEW.creditLimit <> OLD.creditLimit THEN\n        INSERT INTO credit_limit_changes (customerNumber, oldCreditLimit, newCreditLimit, changedAt)\n        VALUES (OLD.customerNumber, OLD.creditLimit, NEW.creditLimit, NOW());\n    END IF;\nEND;`,
+        options: [
+          'Logs changes to customer credit limits',
+          'Updates customer credit limits',
+          'Deletes outdated customer records',
+          'Creates a backup of customer data'
+        ],
+        optionsAr: [
+          'يسجل التغييرات التي تحدث على حد ائتمان العملاء',
+          'يحدّث حد ائتمان العملاء',
+          'يحذف سجلات العملاء القديمة',
+          'ينشئ نسخة احتياطية من بيانات العملاء'
+        ],
+        answer: 0,
+        exp: 'This AFTER UPDATE trigger detects when creditLimit changes and inserts an audit log row into credit_limit_changes.',
+        expAr: 'هذا التريجر يسجل كل تغيير في creditLimit داخل جدول credit_limit_changes.'
+      },
+      {
+        id: 'p11', num: 11,
+        q: 'Which SQL keyword is used to ensure unique values in a query result?',
+        qAr: 'أي كلمة مفتاحية في SQL تُستخدم لضمان ظهور قيم فريدة (بدون تكرار) في نتيجة الاستعلام؟',
+        options: ['UNIQUE', 'PRIMARY KEY', 'DISTINCT', 'FOREIGN KEY'],
+        optionsAr: ['UNIQUE', 'PRIMARY KEY', 'DISTINCT', 'FOREIGN KEY'],
+        answer: 2,
+        exp: 'SELECT DISTINCT removes duplicate rows from the query output.',
+        expAr: 'تُستخدم DISTINCT لإزالة القيم المكررة في نتيجة SELECT.'
+      },
+      {
+        id: 'p12', num: 12,
+        q: 'What is the role of SQL LEFT JOIN?',
+        qAr: 'ما هو دور SQL LEFT JOIN؟',
+        options: [
+          'Returns only matching rows between two tables',
+          'Includes unmatched rows from both tables',
+          'Excludes all unmatched rows from the left table',
+          'Includes all rows from the left table and matching rows from the right table'
+        ],
+        optionsAr: [
+          'يعيد الصفوف المتطابقة فقط بين جدولين',
+          'يتضمن الصفوف غير المتطابقة من كلا الجدولين',
+          'يستبعد جميع الصفوف غير المتطابقة من الجدول الأيسر',
+          'يتضمن جميع صفوف الجدول الأيسر والصفوف المتطابقة من الجدول الأيمن'
+        ],
+        answer: 3,
+        exp: 'LEFT JOIN returns every row from the left table plus matching rows from the right table (or NULLs).',
+        expAr: 'يعيد جميع صفوف الجدول الأيسر والمتطابق من الأيمن (مع NULL لغير المتطابق).'
+      },
+      {
+        id: 'p13', num: 13,
+        q: 'Which aggregate function calculates the average of a column?',
+        qAr: 'أي دالة تجميعية تحسب المتوسط الحسابي لعمود؟',
+        options: ['COUNT()', 'SUM()', 'AVG()', 'MAX()'],
+        optionsAr: ['COUNT() (العد)', 'SUM() (المجموع)', 'AVG() (المتوسط)', 'MAX() (الأكبر)'],
+        answer: 2,
+        exp: 'AVG() computes the arithmetic mean of numeric values in a column.',
+        expAr: 'AVG() تحسب المتوسط الحسابي للقيم الرقمية.'
+      },
+      {
+        id: 'p14', num: 14,
+        q: 'What is the advantage of a stored procedure?',
+        qAr: 'ما هي ميزة الإجراء المخزّن (Stored Procedure)؟',
+        options: [
+          'It ensures the database never duplicates data',
+          'Encapsulates multi-step logic for reusability',
+          'Automatically triggers on specific events',
+          'Provides a faster query execution'
+        ],
+        optionsAr: [
+          'يضمن عدم تكرار البيانات أبداً',
+          'يجمع المنطق متعدد الخطوات لإعادة استخدامه',
+          'يعمل تلقائياً عند أحداث معينة',
+          'يوفر تنفيذاً أسرع للاستعلام'
+        ],
+        answer: 1,
+        exp: 'Stored procedures encapsulate multi-step SQL logic into a single reusable routine invoked via CALL.',
+        expAr: 'يسمح بتجميع عدة خطوات برمجية في إجراء واحد قابل لإعادة الاستخدام عبر CALL.'
+      },
+      {
+        id: 'p15', num: 15,
+        q: 'Which SQL JOIN is also known as LEFT OUTER JOIN?',
+        qAr: 'أي نوع SQL JOIN يُعرف أيضاً باسم LEFT OUTER JOIN؟',
+        options: ['LEFT JOIN', 'FULL JOIN', 'INNER JOIN', 'RIGHT JOIN'],
+        optionsAr: ['LEFT JOIN', 'FULL JOIN', 'INNER JOIN', 'RIGHT JOIN'],
+        answer: 0,
+        exp: 'LEFT JOIN and LEFT OUTER JOIN are synonyms in SQL.',
+        expAr: 'LEFT JOIN هو نفسه LEFT OUTER JOIN تماماً.'
+      },
+      {
+        id: 'p16', num: 16,
+        q: 'Which SQL clause is used to filter groups after the GROUP BY operation?',
+        qAr: 'أي عبارة SQL تُستخدم لتصفية المجموعات بعد عملية GROUP BY؟',
+        options: ['WHERE', 'OFFSET', 'ORDER BY', 'HAVING'],
+        optionsAr: ['WHERE', 'OFFSET', 'ORDER BY', 'HAVING'],
+        answer: 3,
+        exp: 'HAVING filters grouped results after GROUP BY.',
+        expAr: 'HAVING تُستخدم لتصفية المجموعات بعد التجميع بـ GROUP BY.'
+      },
+      {
+        id: 'p17', num: 17,
+        q: 'What is the primary difference between INNER JOIN and FULL OUTER JOIN?',
+        qAr: 'ما هو الفرق الأساسي بين INNER JOIN و FULL OUTER JOIN؟',
+        options: [
+          'INNER JOIN includes only matching rows, while FULL OUTER JOIN includes all rows with NULL for non-matching ones',
+          'INNER JOIN is faster than FULL OUTER JOIN',
+          'FULL OUTER JOIN only includes rows from the right table',
+          'INNER JOIN only includes rows from the left table'
+        ],
+        optionsAr: [
+          'INNER JOIN يتضمن المتطابق فقط، بينما FULL OUTER JOIN يتضمن كل الصفوف مع NULL لغير المتطابق',
+          'INNER JOIN أسرع من FULL OUTER JOIN',
+          'FULL OUTER JOIN يتضمن صفوف الجدول الأيمن فقط',
+          'INNER JOIN يتضمن صفوف الجدول الأيسر فقط'
+        ],
+        answer: 0,
+        exp: 'INNER JOIN keeps only matched pairs; FULL OUTER JOIN keeps every row from both tables with NULLs where unmatched.',
+        expAr: 'INNER JOIN يعيد التقاطع فقط، أما FULL OUTER JOIN فيعيد كل الصفوف من الجدولين مع NULL عند عدم التطابق.'
+      },
+      {
+        id: 'p18', num: 18,
+        q: 'What is the purpose of Normalization in database design?',
+        qAr: 'ما هو الغرض من التطبيع (Normalization) في تصميم قواعد البيانات؟',
+        options: [
+          'To make databases compatible with other formats',
+          'To create relationships between different databases',
+          'To speed up the execution of SQL queries',
+          'To reduce data redundancy and improve data integrity'
+        ],
+        optionsAr: [
+          'جعل قواعد البيانات متوافقة مع صيغ أخرى',
+          'إنشاء علاقات بين قواعد بيانات مختلفة',
+          'تسريع تنفيذ استعلامات SQL',
+          'تقليل تكرار البيانات وتحسين سلامتها ودقتها'
+        ],
+        answer: 3,
+        exp: 'Normalization reduces redundancy and improves data integrity by preventing anomalies.',
+        expAr: 'يقلل التطبيع التكرار ويحسّن سلامة البيانات ويمنع الشذوذ.'
+      },
+      {
+        id: 'p19', num: 19,
+        q: 'What is a stored procedure in SQL?',
+        qAr: 'ما هو الإجراء المخزّن (Stored Procedure) في SQL؟',
+        options: [
+          'A predefined query stored in the database for repetitive use',
+          'A temporary table for intermediate calculations',
+          'A method to optimize table joins',
+          'A function to normalize tables'
+        ],
+        optionsAr: [
+          'استعلام/كود معرّف مسبقاً ومخزّن في قاعدة البيانات للاستخدام المتكرر',
+          'جدول مؤقت للحسابات الوسيطة',
+          'طريقة لتحسين ربط الجداول',
+          'دالة لتطبيع الجداول'
+        ],
+        answer: 0,
+        exp: 'A stored procedure is predefined SQL code saved inside the database so it can be reused repeatedly via CALL.',
+        expAr: 'هو كود SQL مخزّن مسبقاً داخل قاعدة البيانات لاستدعائه وتكرار استخدامه بسهولة.'
+      },
+      {
+        id: 'p20', num: 20,
+        q: 'What does the SQL command DELETE FROM table_name WHERE condition do?',
+        qAr: 'ماذا يفعل الأمر DELETE FROM table_name WHERE condition؟',
+        options: [
+          'Removes the entire table',
+          'Deletes records from the table matching the condition',
+          'Updates records in the table matching the condition',
+          'Creates a new table'
+        ],
+        optionsAr: [
+          'يحذف الجدول بالكامل',
+          'يحذف السجلات من الجدول التي تحقق الشرط',
+          'يحدّث السجلات التي تحقق الشرط',
+          'ينشئ جدولاً جديداً'
+        ],
+        answer: 1,
+        exp: 'DELETE with a WHERE clause removes only the rows that match the specified condition.',
+        expAr: 'يحذف فقط الصفوف التي يطابقها الشرط دون حذف الجدول نفسه.'
+      }
+    ];
+
+    /* =========================================================================
+       DATA: CLASSICAL SQL LAB (Docs 7 & 8)
+    ========================================================================= */
+    const SQL_LAB_DATA = [
+      {
+        id: 's1', source: 'File 7 · Sample 1',
+        title: '1. Top 5 Customers by Total Purchase Amount',
+        prompt: 'Retrieve customerName and totalPurchase (SUM(quantityOrdered * priceEach)) for the top 5 customers sorted descending.',
+        promptAr: 'اعرض اسم العميل وإجمالي المشتريات لأعلى 5 عملاء ترتيباً تنازلياً.',
+        hint: 'JOIN customers → orders → orderdetails, GROUP BY c.customerName, ORDER BY totalPurchase DESC, LIMIT 5.',
+        model: `SELECT c.customerName,\n       SUM(od.quantityOrdered * od.priceEach) AS totalPurchase\nFROM customers c\nJOIN orders o ON c.customerNumber = o.customerNumber\nJOIN orderdetails od ON o.orderNumber = od.orderNumber\nGROUP BY c.customerName\nORDER BY totalPurchase DESC\nLIMIT 5;`,
+        req: ['select', 'sum(', 'customers', 'orders', 'orderdetails', 'group by', 'order by', 'desc', 'limit 5']
+      },
+      {
+        id: 's2', source: 'File 7 · Sample 5',
+        title: '2. Products Never Ordered (LEFT JOIN ... IS NULL)',
+        prompt: 'Find productCode and productName of products that have never been ordered.',
+        promptAr: 'أوجد كود واسم المنتجات التي لم يتم طلبها أبداً.',
+        hint: 'Use LEFT JOIN orderdetails od ON p.productCode = od.productCode WHERE od.productCode IS NULL;',
+        model: `SELECT p.productCode, p.productName\nFROM products p\nLEFT JOIN orderdetails od ON p.productCode = od.productCode\nWHERE od.productCode IS NULL;`,
+        req: ['select', 'products', 'left join', 'orderdetails', 'is null']
+      },
+      {
+        id: 's3', source: 'File 7 · Sample 8',
+        title: '3. Delayed Orders (DATEDIFF)',
+        prompt: "Show orderNumber, orderDate, shippedDate, and delayDays where status = 'Shipped' and delayDays > 0.",
+        promptAr: 'اعرض رقم وتاريخ الطلب والشحن وأيام التأخير للطلبات المشحونة التي تأخرت.',
+        hint: "Use DATEDIFF(o.shippedDate, o.orderDate) AS delayDays and WHERE o.status = 'Shipped'.",
+        model: `SELECT o.orderNumber, o.orderDate, o.shippedDate,\n       DATEDIFF(o.shippedDate, o.orderDate) AS delayDays\nFROM orders o\nWHERE o.status = 'Shipped'\n  AND DATEDIFF(o.shippedDate, o.orderDate) > 0;`,
+        req: ['select', 'datediff(', 'orders', 'where', 'shipped']
+      },
+      {
+        id: 's4', source: 'File 7 · Sample 10',
+        title: '4. Profit Analysis by Product Line',
+        prompt: 'Calculate totalProfit per productLine using SUM((quantityOrdered * priceEach) - (buyPrice * quantityOrdered)).',
+        promptAr: 'احسب إجمالي الربح لكل خط إنتاج مرتباً تنازلياً.',
+        hint: 'Join products and orderdetails, subtract cost from revenue inside SUM().',
+        model: `SELECT p.productLine,\n       SUM((od.quantityOrdered * od.priceEach) - (p.buyPrice * od.quantityOrdered)) AS totalProfit\nFROM products p\nJOIN orderdetails od ON p.productCode = od.productCode\nGROUP BY p.productLine\nORDER BY totalProfit DESC;`,
+        req: ['select', 'productline', 'sum(', 'buyprice', 'products', 'orderdetails', 'group by']
+      },
+      {
+        id: 's5', source: 'File 8 · UDF',
+        title: '5. User-Defined Function: calculate_order_total',
+        prompt: 'Create a DETERMINISTIC function returning DECIMAL(10,2) for a given order_no.',
+        promptAr: 'أنشئ دالة MySQL تحسب وتُعيد إجمالي قيمة الطلب.',
+        hint: 'Use DELIMITER //, CREATE FUNCTION ... RETURNS DECIMAL(10,2) DETERMINISTIC, DECLARE total, SELECT ... INTO total, RETURN total;',
+        model: `DELIMITER //\nCREATE FUNCTION calculate_order_total(order_no INT)\nRETURNS DECIMAL(10, 2)\nDETERMINISTIC\nBEGIN\n    DECLARE total DECIMAL(10, 2);\n    SELECT SUM(priceEach * quantityOrdered)\n    INTO total\n    FROM orderdetails\n    WHERE orderNumber = order_no;\n    RETURN total;\nEND;\n//\nDELIMITER ;`,
+        req: ['create function', 'returns decimal', 'deterministic', 'declare', 'into total', 'return total']
+      },
+      {
+        id: 's6', source: 'File 8 · Trigger',
+        title: '6. Trigger: log_credit_limit_update',
+        prompt: 'Write an AFTER UPDATE trigger on customers that logs creditLimit changes into credit_limit_changes.',
+        promptAr: 'اكتب تريجر يسجل التغييرات في creditLimit داخل جدول credit_limit_changes.',
+        hint: 'IF NEW.creditLimit <> OLD.creditLimit THEN INSERT INTO credit_limit_changes ... VALUES (..., NOW());',
+        model: `DELIMITER //\nCREATE TRIGGER log_credit_limit_update\nAFTER UPDATE ON customers\nFOR EACH ROW\nBEGIN\n    IF NEW.creditLimit <> OLD.creditLimit THEN\n        INSERT INTO credit_limit_changes (customerNumber, oldCreditLimit, newCreditLimit, changedAt)\n        VALUES (OLD.customerNumber, OLD.creditLimit, NEW.creditLimit, NOW());\n    END IF;\nEND;\n//\nDELIMITER ;`,
+        req: ['create trigger', 'after update', 'customers', 'for each row', 'new.creditlimit', 'old.creditlimit', 'insert into']
+      },
+      {
+        id: 's7', source: 'File 8 · Procedure',
+        title: '7. Stored Procedure: generate_sales_report',
+        prompt: 'Create a stored procedure accepting empID INT that lists orderNumber, orderDate, and orderTotal.',
+        promptAr: 'أنشئ إجراءً مخزّناً يعرض تقارير طلبات عملاء موظف مبيعات معين.',
+        hint: 'Join orders, orderdetails, customers WHERE c.salesRepEmployeeNumber = empID.',
+        model: `DELIMITER //\nCREATE PROCEDURE generate_sales_report(empID INT)\nBEGIN\n    SELECT o.orderNumber, o.orderDate,\n           SUM(od.priceEach * od.quantityOrdered) AS orderTotal\n    FROM orders o\n    JOIN orderdetails od ON o.orderNumber = od.orderNumber\n    JOIN customers c ON o.customerNumber = c.customerNumber\n    WHERE c.salesRepEmployeeNumber = empID\n    GROUP BY o.orderNumber, o.orderDate\n    ORDER BY o.orderDate;\nEND;\n//\nDELIMITER ;`,
+        req: ['create procedure', 'generate_sales_report', 'orders', 'orderdetails', 'customers', 'salesrepemployeenumber']
+      },
+      {
+        id: 's8', source: 'File 8 · Transaction',
+        title: '8. Transaction: Create Order & Update Stock',
+        prompt: 'Write START TRANSACTION ... COMMIT inserting an order, capturing LAST_INSERT_ID(), inserting orderdetails, and decrementing stock safely.',
+        promptAr: 'اكتب معاملة SQL متكاملة لإنشاء طلب وتحديث المخزون ثم COMMIT.',
+        hint: 'Use START TRANSACTION, LAST_INSERT_ID(), AND quantityInStock >= 2, COMMIT.',
+        model: `START TRANSACTION;\nINSERT INTO orders (orderDate, requiredDate, status, customerNumber)\nVALUES (CURDATE(), DATE_ADD(CURDATE(), INTERVAL 7 DAY), 'In Process', 103);\nSET @order_id = LAST_INSERT_ID();\nINSERT INTO orderdetails (orderNumber, productCode, quantityOrdered, priceEach, orderLineNumber)\nVALUES (@order_id, 'S10_1678', 2, 95.70, 1);\nUPDATE products\nSET quantityInStock = quantityInStock - 2\nWHERE productCode = 'S10_1678' AND quantityInStock >= 2;\nCOMMIT;`,
+        req: ['start transaction', 'insert into orders', 'last_insert_id()', 'update products', 'commit']
+      }
+    ];
+
+    /* =========================================================================
+       DATA: KEY TERMS
+    ========================================================================= */
+    const TERMS_DATA = [
+      { id: 't1', term: 'Normalization', mean: 'Organizing tables to eliminate data redundancy and anomalies.', meanAr: 'تنظيم الجداول لتقليل تكرار البيانات ومنع الشذوذ.' },
+      { id: 't2', term: '1NF / 2NF / 3NF', mean: '1NF: Atomic values. 2NF: No partial dependency. 3NF: No transitive dependency.', meanAr: '1NF: قيم ذرية. 2NF: لا تبعية جزئية. 3NF: لا تبعية متعدية.' },
+      { id: 't3', term: 'DDL / DML / DQL / DCL', mean: 'DDL: Structure. DML: Rows. DQL: SELECT. DCL: Permissions.', meanAr: 'DDL للهيكل، DML للصفوف، DQL للاستعلام، DCL للصلاحيات.' },
+      { id: 't4', term: 'DELETE vs TRUNCATE', mean: 'Both delete all rows; DELETE keeps PK counter while TRUNCATE resets it.', meanAr: 'كلاهما يحذف الصفوف؛ TRUNCATE يعيد تصفير عدّاد المفتاح الأساسي.' },
+      { id: 't5', term: 'WHERE vs HAVING', mean: 'WHERE filters rows before grouping; HAVING filters groups after GROUP BY.', meanAr: 'WHERE قبل التجميع، و HAVING بعد GROUP BY.' },
+      { id: 't6', term: 'INNER / LEFT / FULL OUTER JOIN', mean: 'INNER: matches only. LEFT: all left + NULLs. FULL: all from both + NULLs.', meanAr: 'INNER للمتطابق، LEFT لكل الأيسر، FULL للجدولين معاً.' },
+      { id: 't7', term: 'DISTINCT', mean: 'Removes duplicate rows from SELECT query results.', meanAr: 'يزيل الصفوف المكررة من نتيجة الاستعلام.' },
+      { id: 't8', term: 'Trigger (OLD / NEW)', mean: 'Runs automatically BEFORE/AFTER INSERT, UPDATE, or DELETE.', meanAr: 'يعمل تلقائياً عند الإضافة أو التعديل أو الحذف.' },
+      { id: 't9', term: 'UDF vs Stored Procedure', mean: 'UDF returns one value (used in SELECT). Procedure runs steps via CALL.', meanAr: 'UDF تعيد قيمة واحدة داخل SELECT، والإجراء يُستدعى عبر CALL.' },
+      { id: 't10', term: 'Transaction & ACID', mean: 'Atomic all-or-nothing execution (COMMIT / ROLLBACK).', meanAr: 'تنفيذ متكامل: إما نجاح الكل (COMMIT) أو التراجع (ROLLBACK).' }
+    ];
+
+    /* =========================================================================
+       NAVIGATION & LANGUAGE
+    ========================================================================= */
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.body.classList.toggle('en-only', lang === 'en');
+      const enBtn = document.getElementById('langEnBtn');
+      const arBtn = document.getElementById('langEnArBtn');
+      if (lang === 'en') {
+        enBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500 text-slate-950 transition';
+        arBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
+      } else {
+        arBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500 text-slate-950 transition';
+        enBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition';
+      }
+      saveState();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'mcq') renderMcq();
+      if (tab === 'past') renderPast();
+      if (tab === 'sql') renderSqlLab();
+      if (tab === 'mistakes') renderMistakes();
+      if (tab === 'terms') renderTerms();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStats() {
+      const mKeys = Object.keys(state.mcqAnswers);
+      const mCor = mKeys.filter(k => state.mcqAnswers[k].correct).length;
+      document.getElementById('statMcqDone').textContent = mKeys.length;
+      document.getElementById('statMcqTotal').textContent = MCQ_DATA.length;
+      document.getElementById('statMcqAcc').textContent = (mKeys.length ? Math.round((mCor / mKeys.length) * 100) : 0) + '% accuracy';
+
+      const pKeys = Object.keys(state.pastAnswers);
+      const pCor = pKeys.filter(k => state.pastAnswers[k].correct).length;
+      document.getElementById('statPastDone').textContent = pKeys.length;
+      document.getElementById('statPastAcc').textContent = (pKeys.length ? Math.round((pCor / pKeys.length) * 100) : 0) + '% accuracy';
+
+      document.getElementById('statMistakes').textContent = state.mistakes.length;
+      document.getElementById('mistakeBadge').textContent = state.mistakes.length;
+      document.getElementById('statSqlDone').textContent = state.masteredSqlIds.length;
+      document.getElementById('statTermsDone').textContent = state.masteredTerms.length;
+    }
+
+    /* =========================================================================
+       SHARED QUESTION CARD RENDERER (Strict Lock + Full Arabic Options)
+    ========================================================================= */
+    function buildQuestionCardHtml(q, saved, onClickFn, labelText) {
+      const letters = ['A', 'B', 'C', 'D'];
+      const locked = Boolean(saved);
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let cls = 'bg-slate-900/70 border-slate-700 text-slate-100';
+        if (locked) {
+          if (idx === q.answer) cls = 'opt-correct text-emerald-100';
+          else if (idx === saved.selected && !saved.correct) cls = 'opt-wrong text-red-100';
+          else cls = 'bg-slate-900/35 border-slate-800 text-slate-400 opacity-75';
+        }
+        return `
+          <button type="button" ${locked ? 'disabled' : ''} onclick="${onClickFn}('${q.id}', ${idx})"
+            class="option-btn w-full text-left p-3.5 rounded-xl border ${cls} flex items-start gap-3">
+            <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-bold">${letters[idx]}</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium leading-snug" dir="ltr">${escapeHtml(opt)}</div>
+              <div class="opt-ar">${escapeHtml(q.optionsAr[idx] || '')}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      const codeHtml = q.code ? `<pre class="sql-block">${highlightSql(q.code)}</pre>` : '';
+
+      const feedbackHtml = locked ? `
+        <div class="p-4 rounded-xl border ${saved.correct ? 'bg-emerald-950/40 border-emerald-500/40' : 'bg-red-950/40 border-red-500/40'} space-y-1.5">
+          <div class="text-sm font-bold ${saved.correct ? 'text-emerald-300' : 'text-red-300'}">
+            ${saved.correct ? '✓ Correct! Answer locked.' : `✗ Incorrect (Correct: ${letters[q.answer]}). Saved to Mistake Review.`}
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed" dir="ltr">${escapeHtml(q.exp)}</p>
+          <p class="ar-text">${escapeHtml(q.expAr)}</p>
+        </div>` : '';
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/25">${labelText}</span>
+          ${locked ? `<span class="text-[11px] font-semibold text-slate-400">🔒 Locked</span>` : `<span class="text-[11px] text-slate-500">Select one answer</span>`}
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold text-white leading-snug" dir="ltr">${escapeHtml(q.q)}</h3>
+          <p class="ar-text">${escapeHtml(q.qAr)}</p>
+        </div>
+        ${codeHtml}
+        <div class="space-y-2.5">${optionsHtml}</div>
+        ${feedbackHtml}
+      `;
+    }
+
+    /* =========================================================================
+       TAB 1: MCQs (Slides 3–8)
+    ========================================================================= */
+    const TOPICS = ['All', 'Normalization', 'Fundamentals', 'SQL II', 'Joins', 'Advanced'];
+
+    function setMcqFilter(t) {
+      mcqFilter = t;
+      mcqIndex = 0;
+      filteredMcqs = t === 'All' ? [...MCQ_DATA] : MCQ_DATA.filter(x => x.topic === t);
+      document.getElementById('mcqFilterBar').innerHTML = TOPICS.map(tp =>
+        `<button onclick="setMcqFilter('${tp}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+          mcqFilter === tp ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+        }">${tp}</button>`
+      ).join('');
+      renderMcq();
+    }
+
+    function prevMcq() { if (mcqIndex > 0) { mcqIndex--; renderMcq(); } }
+    function nextMcq() { if (mcqIndex < filteredMcqs.length - 1) { mcqIndex++; renderMcq(); } }
+
+    function answerMcq(id, idx) {
+      if (state.mcqAnswers[id]) return; // STRICT LOCK
+      const q = MCQ_DATA.find(x => x.id === id);
+      const ok = idx === q.answer;
+      state.mcqAnswers[id] = { selected: idx, correct: ok };
+      if (!ok) {
+        addMistake('mcq', id);
+        showToast('Wrong! Added to Mistake Review.', 'error');
+      } else {
+        showToast('Correct!', 'success');
+      }
+      saveState();
+      renderMcq();
+    }
+
+    function renderMcq() {
+      if (!filteredMcqs.length) { setMcqFilter('All'); return; }
+      const q = filteredMcqs[mcqIndex];
+      document.getElementById('mcqPosition').textContent = `${mcqIndex + 1} / ${filteredMcqs.length}`;
+      document.getElementById('mcqCard').innerHTML = buildQuestionCardHtml(q, state.mcqAnswers[q.id], 'answerMcq', `${q.topic} · ${q.source}`);
+    }
+
+    /* =========================================================================
+       TAB 2: PAST EXAM (20 Qs)
+    ========================================================================= */
+    function prevPast() { if (pastIndex > 0) { pastIndex--; renderPast(); } }
+    function nextPast() { if (pastIndex < PAST_EXAM_DATA.length - 1) { pastIndex++; renderPast(); } }
+    function jumpPast(i) { pastIndex = i; renderPast(); }
+
+    function answerPast(id, idx) {
+      if (state.pastAnswers[id]) return; // STRICT LOCK
+      const q = PAST_EXAM_DATA.find(x => x.id === id);
+      const ok = idx === q.answer;
+      state.pastAnswers[id] = { selected: idx, correct: ok };
+      if (!ok) {
+        addMistake('past', id);
+        showToast('Wrong! Added to Mistake Review.', 'error');
+      } else {
+        showToast('Correct!', 'success');
+      }
+      saveState();
+      renderPast();
+    }
+
+    function renderPast() {
+      const q = PAST_EXAM_DATA[pastIndex];
+      document.getElementById('pastPosition').textContent = `${pastIndex + 1} / ${PAST_EXAM_DATA.length}`;
+      document.getElementById('pastCard').innerHTML = buildQuestionCardHtml(q, state.pastAnswers[q.id], 'answerPast', `Past Exam · Q${q.num}`);
+
+      document.getElementById('pastJumpGrid').innerHTML = PAST_EXAM_DATA.map((item, i) => {
+        const s = state.pastAnswers[item.id];
+        let cls = 'bg-slate-800 border-slate-700 text-slate-300';
+        if (s) cls = s.correct ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-red-500/20 border-red-500/50 text-red-300';
+        if (i === pastIndex) cls += ' ring-2 ring-sky-400';
+        return `<button onclick="jumpPast(${i})" class="w-9 h-9 rounded-lg border text-xs font-bold ${cls}">${item.num}</button>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       TAB 3: CLASSICAL SQL LAB
+    ========================================================================= */
+    function renderSqlLab() {
+      document.getElementById('sqlContainer').innerHTML = SQL_LAB_DATA.map(ex => {
+        const done = state.masteredSqlIds.includes(ex.id);
+        return `
+          <div class="card-surface p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-500/15 text-purple-300">${ex.source}</span>
+                <h3 class="mt-1 text-base font-bold text-white">${escapeHtml(ex.title)}</h3>
+              </div>
+              <button onclick="toggleSqlMaster('${ex.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                done ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-600 text-slate-300'
+              }">${done ? 'Mastered ✓' : 'Mark Mastered'}</button>
+            </div>
+            <p class="text-sm text-slate-200" dir="ltr">${escapeHtml(ex.prompt)}</p>
+            <p class="ar-text">${escapeHtml(ex.promptAr)}</p>
+            <button onclick="toggleEl('hint-${ex.id}')" class="text-xs font-semibold text-amber-300 hover:underline">💡 Show / Hide Hint</button>
+            <div id="hint-${ex.id}" class="hidden p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/30 text-xs text-amber-100">${escapeHtml(ex.hint)}</div>
+            <textarea id="sql-in-${ex.id}" rows="4" class="sql-input w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 p-3 text-xs sm:text-sm text-sky-100 focus:outline-none" placeholder="Write your MySQL query here..."></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="checkSql('${ex.id}')" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Check Query</button>
+              <button onclick="toggleEl('mod-${ex.id}')" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs">Show Model Answer</button>
+            </div>
+            <div id="sql-fb-${ex.id}" class="hidden text-xs"></div>
+            <div id="mod-${ex.id}" class="hidden pt-2"><pre class="sql-block">${highlightSql(ex.model)}</pre></div>
+          </div>`;
+      }).join('');
+    }
+
+    function checkSql(id) {
+      const ex = SQL_LAB_DATA.find(x => x.id === id);
+      const val = (document.getElementById('sql-in-' + id).value || '').toLowerCase();
+      const missing = ex.req.filter(tok => !val.includes(tok));
+      const fb = document.getElementById('sql-fb-' + id);
+      fb.classList.remove('hidden');
+      if (!val.trim()) {
+        fb.className = 'p-3 rounded-lg bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs';
+        fb.textContent = 'Please write your query first.';
+        return;
+      }
+      if (missing.length === 0) {
+        fb.className = 'p-3 rounded-lg bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-xs';
+        fb.textContent = '✓ Great job! All required SQL clauses are present.';
+        if (!state.masteredSqlIds.includes(id)) state.masteredSqlIds.push(id);
+        saveState();
+      } else {
+        fb.className = 'p-3 rounded-lg bg-red-950/40 border border-red-500/40 text-red-200 text-xs';
+        fb.textContent = 'Missing key parts: ' + missing.join(', ');
+      }
+    }
+
+    function toggleSqlMaster(id) {
+      if (state.masteredSqlIds.includes(id)) state.masteredSqlIds = state.masteredSqlIds.filter(x => x !== id);
+      else state.masteredSqlIds.push(id);
+      saveState();
+      renderSqlLab();
+    }
+
+    /* =========================================================================
+       TAB 4: MISTAKE REVIEW (With Retry)
+    ========================================================================= */
+    function addMistake(type, id) {
+      if (!state.mistakes.some(m => m.type === type && m.id === id)) {
+        state.mistakes.push({ type, id });
+      }
+    }
+
+    function retryMistake(type, id) {
+      if (type === 'mcq') {
+        delete state.mcqAnswers[id];
+        state.mistakes = state.mistakes.filter(m => !(m.type === type && m.id === id));
+        saveState();
+        switchTab('mcq');
+        const idx = filteredMcqs.findIndex(q => q.id === id);
+        if (idx >= 0) { mcqIndex = idx; renderMcq(); }
+      } else {
+        delete state.pastAnswers[id];
+        state.mistakes = state.mistakes.filter(m => !(m.type === type && m.id === id));
+        saveState();
+        switchTab('past');
+        const idx = PAST_EXAM_DATA.findIndex(q => q.id === id);
+        if (idx >= 0) { pastIndex = idx; renderPast(); }
+      }
+    }
+
+    function removeMistake(type, id) {
+      state.mistakes = state.mistakes.filter(m => !(m.type === type && m.id === id));
+      saveState();
+      renderMistakes();
+    }
+
+    function clearAllMistakes() {
+      state.mistakes = [];
+      saveState();
+      renderMistakes();
+      showToast('Mistake queue cleared.');
+    }
+
+    function renderMistakes() {
+      const c = document.getElementById('mistakesContainer');
+      if (!state.mistakes.length) {
+        c.innerHTML = `<div class="card-surface p-8 text-center space-y-2">
+          <div class="text-3xl">🎉</div>
+          <h3 class="text-base font-bold text-white">No Mistakes Queued!</h3>
+          <p class="text-xs text-slate-400">Any wrong answer from MCQs or Past Exam appears here automatically.</p>
+        </div>`;
+        return;
+      }
+      c.innerHTML = state.mistakes.map(m => {
+        const q = m.type === 'mcq' ? MCQ_DATA.find(x => x.id === m.id) : PAST_EXAM_DATA.find(x => x.id === m.id);
+        if (!q) return '';
+        const letters = ['A', 'B', 'C', 'D'];
+        return `<div class="card-surface p-4 space-y-2.5 border-red-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-sky-300">${m.type === 'past' ? `Past Exam · Q${q.num}` : `${q.topic} · ${q.source}`}</span>
+            <div class="flex gap-2">
+              <button onclick="retryMistake('${m.type}','${m.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Retry Question</button>
+              <button onclick="removeMistake('${m.type}','${m.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Mastered ✓</button>
+            </div>
+          </div>
+          <p class="text-sm font-bold text-white" dir="ltr">${escapeHtml(q.q)}</p>
+          <p class="ar-text">${escapeHtml(q.qAr)}</p>
+          <div class="p-2.5 rounded-lg bg-emerald-950/35 border border-emerald-500/30 text-xs text-emerald-200">
+            <strong>Correct (${letters[q.answer]}):</strong> ${escapeHtml(q.options[q.answer])}
+            <div class="opt-ar">${escapeHtml(q.optionsAr[q.answer] || '')}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       TAB 5: KEY TERMS
+    ========================================================================= */
+    function renderTerms() {
+      const q = (document.getElementById('termSearch')?.value || '').toLowerCase();
+      const list = TERMS_DATA.filter(t => t.term.toLowerCase().includes(q) || t.mean.toLowerCase().includes(q) || t.meanAr.includes(q));
+      document.getElementById('termsContainer').innerHTML = list.map(t => {
+        const done = state.masteredTerms.includes(t.id);
+        return `<div class="card-surface p-4 flex flex-col justify-between gap-3 ${done ? 'border-emerald-500/40' : ''}">
+          <div class="space-y-1.5">
+            <h3 class="text-sm font-bold text-sky-300" dir="ltr">${escapeHtml(t.term)}</h3>
+            <p class="text-xs text-slate-200 leading-relaxed" dir="ltr">${escapeHtml(t.mean)}</p>
+            <p class="ar-text">${escapeHtml(t.meanAr)}</p>
+          </div>
+          <button onclick="toggleTerm('${t.id}')" class="w-full py-1.5 rounded-xl text-xs font-semibold border ${
+            done ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+          }">${done ? 'Mastered ✓' : 'Mark Mastered'}</button>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleTerm(id) {
+      if (state.masteredTerms.includes(id)) state.masteredTerms = state.masteredTerms.filter(x => x !== id);
+      else state.masteredTerms.push(id);
+      saveState();
+      renderTerms();
+    }
+
+    /* =========================================================================
+       MODAL & HELPERS
+    ========================================================================= */
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(defaultState));
+      closeResetModal();
+      setLanguage(state.lang);
+      setMcqFilter('All');
+      renderPast();
+      renderSqlLab();
+      renderMistakes();
+      renderTerms();
+      updateStats();
+      showToast('All progress reset.');
+    }
+
+    function toggleEl(id) { document.getElementById(id)?.classList.toggle('hidden'); }
+    function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function highlightSql(code) {
+      let s = escapeHtml(code);
+      s = s.replace(/('[^']*')/g, '<span class="str">$1</span>');
+      ['SELECT','FROM','WHERE','JOIN','LEFT JOIN','RIGHT JOIN','INNER JOIN','ON','GROUP BY','HAVING','ORDER BY','DESC','LIMIT','AS','AND','IS NULL','CREATE FUNCTION','CREATE TRIGGER','CREATE PROCEDURE','RETURNS','RETURN','DETERMINISTIC','BEGIN','END','DECLARE','INTO','AFTER UPDATE','FOR EACH ROW','IF','THEN','END IF','INSERT INTO','VALUES','UPDATE','SET','START TRANSACTION','COMMIT','DELIMITER'].forEach(k => {
+        s = s.replace(new RegExp(`\\b${k}\\b`, 'g'), `<span class="kw">${k}</span>`);
+      });
+      ['SUM','AVG','COUNT','DATEDIFF','NOW','CURDATE','DATE_ADD','LAST_INSERT_ID'].forEach(f => {
+        s = s.replace(new RegExp(`\\b${f}(?=\\()`, 'g'), `<span class="fn">${f}</span>`);
+      });
+      return s;
+    }
+
+    window.onload = function () {
+      setLanguage(state.lang);
+      setMcqFilter('All');
+      renderPast();
+      renderSqlLab();
+      renderTerms();
+      updateStats();
+    };
+  </script>
+</body>
+</html>
